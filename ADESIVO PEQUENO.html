@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Produtos - Calculadora</title>
+  <style>
+    :root{
+      --bg:#0d1117;
+      --panel:#161b22;
+      --panel-2:#1f2630;
+      --text:#e6edf3;
+      --muted:#8b949e;
+      --accent:#58a6ff;
+      --accent-2:#2ea043;
+      --danger:#f85149;
+      --warning:#d29922;
+      --border:#30363d;
+      --shadow:0 12px 32px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#0d1117 0%,#0b1220 100%);
+      color:var(--text);
+      font-family:Consolas,"SFMono-Regular",Menlo,Monaco,monospace;
+      min-height:100vh;
+      padding:24px;
+    }
+
+    .app{
+      max-width:1400px;
+      margin:0 auto;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:18px 22px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(31,38,48,.95), rgba(22,27,34,.95));
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      margin-bottom:24px;
+    }
+
+    .dots{display:flex;gap:8px;align-items:center}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .red{background:#ff5f57}.yellow{background:#febc2e}.green{background:#28c840}
+    .title{color:var(--muted);font-size:14px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:24px;
+    }
+
+    .card{
+      background:rgba(22,27,34,.96);
+      border:1px solid var(--border);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .card-header{
+      padding:20px 22px 10px;
+    }
+
+    .card-body{
+      padding:0 22px 22px;
+    }
+
+    h1,h2,h3{
+      margin:0;
+      line-height:1.15;
+    }
+
+    h1{font-size:28px}
+    h2{font-size:20px}
+    h3{font-size:16px}
+
+    .subtitle{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:8px;
+      line-height:1.6;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .full{grid-column:1 / -1}
+
+    label{
+      display:block;
+      font-size:12px;
+      color:#c9d1d9;
+      margin-bottom:8px;
+    }
+
+    input, select{
+      width:100%;
+      padding:13px 14px;
+      background:var(--panel-2);
+      border:1px solid var(--border);
+      color:var(--text);
+      border-radius:12px;
+      font-family:inherit;
+      font-size:15px;
+      outline:none;
+      transition:.18s ease;
+    }
+
+    input:focus, select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(88,166,255,.16);
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:18px;
+    }
+
+    button{
+      border:1px solid var(--border);
+      background:var(--panel-2);
+      color:var(--text);
+      border-radius:12px;
+      padding:12px 16px;
+      font-family:inherit;
+      font-size:13px;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+
+    button:hover{transform:translateY(-1px)}
+    .primary{
+      background:linear-gradient(135deg, rgba(88,166,255,.28), rgba(88,166,255,.12));
+      border-color:rgba(88,166,255,.45);
+    }
+    .success{
+      background:linear-gradient(135deg, rgba(46,160,67,.24), rgba(46,160,67,.10));
+      border-color:rgba(46,160,67,.40);
+    }
+    .danger{
+      background:linear-gradient(135deg, rgba(248,81,73,.22), rgba(248,81,73,.10));
+      border-color:rgba(248,81,73,.40);
+    }
+    .warning{
+      background:linear-gradient(135deg, rgba(210,153,34,.22), rgba(210,153,34,.10));
+      border-color:rgba(210,153,34,.40);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(88,166,255,.08);
+      color:#cfe7ff;
+      font-size:11px;
+      margin-top:14px;
+    }
+
+    .list-wrap{
+      padding:22px;
+    }
+
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:16px;
+    }
+
+    .toolbar .left, .toolbar .right{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .search{
+      min-width:280px;
+    }
+
+    .product-list{
+      display:grid;
+      gap:14px;
+    }
+
+    .product-item{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(31,38,48,.55), rgba(22,27,34,.80));
+      border-radius:16px;
+      padding:16px;
+    }
+
+    .product-top{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      align-items:flex-start;
+      margin-bottom:12px;
+    }
+
+    .product-name{
+      font-size:18px;
+      font-weight:700;
+    }
+
+    .product-meta{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+      line-height:1.6;
+    }
+
+    .badge{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(46,160,67,.10);
+      border:1px solid rgba(46,160,67,.35);
+      color:#b6f0c2;
+      font-size:11px;
+      white-space:nowrap;
+    }
+
+    .metrics{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .metric{
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:rgba(13,17,23,.50);
+      padding:12px;
+    }
+
+    .metric .label{
+      color:var(--muted);
+      font-size:11px;
+      margin-bottom:6px;
+    }
+
+    .metric .value{
+      font-size:16px;
+      font-weight:700;
+    }
+
+    .calc-box{
+      border-top:1px dashed rgba(139,148,158,.25);
+      padding-top:12px;
+      display:grid;
+      grid-template-columns: repeat(4, minmax(120px,1fr));
+      gap:10px;
+      align-items:end;
+    }
+
+    .mini-field label{
+      font-size:11px;
+    }
+
+    .mini-field input{
+      padding:11px 12px;
+      font-size:14px;
+    }
+
+    .result{
+      border:1px solid rgba(88,166,255,.30);
+      background:linear-gradient(135deg, rgba(88,166,255,.16), rgba(46,160,67,.10));
+      border-radius:14px;
+      padding:12px 14px;
+      min-height:76px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+
+    .result .small{
+      color:var(--muted);
+      font-size:11px;
+      margin-bottom:6px;
+    }
+
+    .result .big{
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .row-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .empty{
+      border:1px dashed var(--border);
+      border-radius:16px;
+      padding:28px;
+      color:var(--muted);
+      text-align:center;
+      line-height:1.7;
+    }
+
+    .footer-note{
+      margin-top:18px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.7;
+    }
+
+    .status{
+      margin-top:16px;
+      padding:12px 14px;
+      border-radius:12px;
+      font-size:12px;
+      line-height:1.6;
+      display:none;
+    }
+
+    .status.show{display:block}
+    .status.ok{
+      background:rgba(46,160,67,.10);
+      color:#b6f0c2;
+      border:1px solid rgba(46,160,67,.30);
+    }
+    .status.info{
+      background:rgba(88,166,255,.10);
+      color:#cfe7ff;
+      border:1px solid rgba(88,166,255,.30);
+    }
+
+    @media (max-width: 1120px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    @media (max-width: 820px){
+      .metrics, .calc-box{grid-template-columns:1fr 1fr}
+      .search{min-width:unset;width:100%}
+    }
+
+    @media (max-width: 560px){
+      .form-grid, .metrics, .calc-box{grid-template-columns:1fr}
+      .product-top{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="title">cadastro_produtos_calculadora.html</div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h1>Cadastro de produtos</h1>
+          <div class="subtitle">
+            Cadastre manualmente o produto, valor por m², valor mínimo e tipo de medida.
+            Depois você pode <strong>editar</strong>, <strong>apagar</strong> e <strong>calcular</strong> cada item.
+          </div>
+          <div class="pill">salvamento local no navegador</div>
+        </div>
+
+        <div class="card-body">
+          <form id="productForm">
+            <div class="form-grid">
+              <div class="full">
+                <label for="name">Nome do produto</label>
+                <input id="name" type="text" placeholder="Ex.: Adesivo vinil brilho" required />
+              </div>
+
+              <div>
+                <label for="unitType">Tipo de cálculo</label>
+                <select id="unitType">
+                  <option value="m2">Por metro quadrado (m²)</option>
+                  <option value="unit">Valor fixo por unidade</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="category">Categoria</label>
+                <input id="category" type="text" placeholder="Ex.: Vinil / Banner / PVC" />
+              </div>
+
+              <div>
+                <label for="sellPrice">Valor de venda</label>
+                <input id="sellPrice" type="number" min="0" step="0.01" placeholder="90,00" required />
+              </div>
+
+              <div>
+                <label for="minPrice">Valor mínimo</label>
+                <input id="minPrice" type="number" min="0" step="0.01" placeholder="35,00" required />
+              </div>
+
+              <div class="full">
+                <label for="notes">Observação</label>
+                <input id="notes" type="text" placeholder="Ex.: Brilho ou fosco / cliente final / prazo..." />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="primary" id="saveBtn">Salvar produto</button>
+              <button type="button" id="cancelEditBtn" class="warning" style="display:none;">Cancelar edição</button>
+              <button type="button" id="resetFormBtn">Limpar formulário</button>
+            </div>
+
+            <div id="statusBox" class="status"></div>
+          </form>
+
+          <div class="footer-note">
+            Dica: esse arquivo funciona sem internet e guarda os produtos no próprio navegador usando <strong>localStorage</strong>.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="list-wrap">
+          <div class="toolbar">
+            <div class="left">
+              <h2>Produtos cadastrados</h2>
+              <span id="countBadge" class="pill">0 itens</span>
+            </div>
+            <div class="right">
+              <input id="searchInput" class="search" type="text" placeholder="Pesquisar produto..." />
+              <button id="exportBtn" type="button" class="success">Exportar backup</button>
+              <button id="importBtn" type="button">Importar backup</button>
+              <input id="importFile" type="file" accept=".json" style="display:none;" />
+            </div>
+          </div>
+
+          <div id="productList" class="product-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'copyitec_product_catalog_v1';
+
+    const productForm = document.getElementById('productForm');
+    const nameInput = document.getElementById('name');
+    const unitTypeInput = document.getElementById('unitType');
+    const categoryInput = document.getElementById('category');
+    const sellPriceInput = document.getElementById('sellPrice');
+    const minPriceInput = document.getElementById('minPrice');
+    const notesInput = document.getElementById('notes');
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const resetFormBtn = document.getElementById('resetFormBtn');
+    const productList = document.getElementById('productList');
+    const searchInput = document.getElementById('searchInput');
+    const countBadge = document.getElementById('countBadge');
+    const statusBox = document.getElementById('statusBox');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+
+    let products = loadProducts();
+    let editingId = null;
+
+    function loadProducts(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){
+        return [];
+      }
+    }
+
+    function saveProducts(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function money(value){
+      return Number(value || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function numberBR(value, min = 2, max = 4){
+      return Number(value || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: min,
+        maximumFractionDigits: max
+      });
+    }
+
+    function makeId(){
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function showStatus(message, type='info'){
+      statusBox.textContent = message;
+      statusBox.className = 'status show ' + type;
+    }
+
+    function clearStatus(){
+      statusBox.className = 'status';
+      statusBox.textContent = '';
+    }
+
+    function resetForm(){
+      productForm.reset();
+      editingId = null;
+      saveBtn.textContent = 'Salvar produto';
+      cancelEditBtn.style.display = 'none';
+      clearStatus();
+    }
+
+    function validateForm(){
+      const name = nameInput.value.trim();
+      const unitType = unitTypeInput.value;
+      const sellPrice = parseFloat(sellPriceInput.value);
+      const minPrice = parseFloat(minPriceInput.value);
+
+      if(!name){
+        showStatus('Informe o nome do produto.', 'info');
+        return null;
+      }
+
+      if(isNaN(sellPrice) || sellPrice < 0){
+        showStatus('Informe um valor de venda válido.', 'info');
+        return null;
+      }
+
+      if(isNaN(minPrice) || minPrice < 0){
+        showStatus('Informe um valor mínimo válido.', 'info');
+        return null;
+      }
+
+      return {
+        id: editingId || makeId(),
+        name,
+        unitType,
+        category: categoryInput.value.trim(),
+        sellPrice,
+        minPrice,
+        notes: notesInput.value.trim(),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function fillForm(product){
+      nameInput.value = product.name || '';
+      unitTypeInput.value = product.unitType || 'm2';
+      categoryInput.value = product.category || '';
+      sellPriceInput.value = product.sellPrice ?? '';
+      minPriceInput.value = product.minPrice ?? '';
+      notesInput.value = product.notes || '';
+      editingId = product.id;
+      saveBtn.textContent = 'Atualizar produto';
+      cancelEditBtn.style.display = 'inline-flex';
+      showStatus('Modo de edição ativado para: ' + product.name, 'info');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function removeProduct(id){
+      const item = products.find(p => p.id === id);
+      if(!item) return;
+      const ok = confirm('Apagar o produto "' + item.name + '"?');
+      if(!ok) return;
+
+      products = products.filter(p => p.id !== id);
+      saveProducts();
+      renderProducts();
+      if(editingId === id) resetForm();
+      showStatus('Produto apagado com sucesso.', 'ok');
+    }
+
+    function duplicateProduct(id){
+      const item = products.find(p => p.id === id);
+      if(!item) return;
+
+      const clone = {
+        ...item,
+        id: makeId(),
+        name: item.name + ' (cópia)',
+        createdAt: new Date().toISOString()
+      };
+
+      products.unshift(clone);
+      saveProducts();
+      renderProducts();
+      showStatus('Produto duplicado com sucesso.', 'ok');
+    }
+
+    function calcForProduct(product, widthCm, heightCm, qty){
+      const quantity = Math.max(1, parseInt(qty || 1));
+      let area = 0;
+      let raw = 0;
+      let applied = 0;
+
+      if(product.unitType === 'm2'){
+        const w = parseFloat(widthCm || 0);
+        const h = parseFloat(heightCm || 0);
+        area = (w / 100) * (h / 100);
+        raw = area * Number(product.sellPrice || 0);
+        applied = raw < Number(product.minPrice || 0) ? Number(product.minPrice || 0) : raw;
+      } else {
+        raw = Number(product.sellPrice || 0);
+        applied = raw < Number(product.minPrice || 0) ? Number(product.minPrice || 0) : raw;
+      }
+
+      return {
+        area,
+        raw,
+        applied,
+        total: applied * quantity
+      };
+    }
+
+    function createProductHTML(product){
+      const createdDate = new Date(product.createdAt || Date.now());
+      const calcId = 'calc_' + product.id;
+
+      return `
+        <article class="product-item" data-name="${escapeHtml((product.name + ' ' + (product.category || '') + ' ' + (product.notes || '')).toLowerCase())}">
+          <div class="product-top">
+            <div>
+              <div class="product-name">${escapeHtml(product.name)}</div>
+              <div class="product-meta">
+                ${product.category ? 'Categoria: ' + escapeHtml(product.category) + '<br>' : ''}
+                ${product.notes ? 'Obs.: ' + escapeHtml(product.notes) + '<br>' : ''}
+                Cadastro: ${createdDate.toLocaleDateString('pt-BR')} ${createdDate.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}
+              </div>
+            </div>
+            <div class="badge">${product.unitType === 'm2' ? 'cálculo por m²' : 'valor por unidade'}</div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="label">Valor de venda</div>
+              <div class="value">${money(product.sellPrice)}</div>
+            </div>
+            <div class="metric">
+              <div class="label">Valor mínimo</div>
+              <div class="value">${money(product.minPrice)}</div>
+            </div>
+            <div class="metric">
+              <div class="label">Regra aplicada</div>
+              <div class="value">${product.unitType === 'm2' ? 'mínimo x m²' : 'mínimo x unidade'}</div>
+            </div>
+            <div class="metric">
+              <div class="label">Status</div>
+              <div class="value">Ativo</div>
+            </div>
+          </div>
+
+          <div class="calc-box">
+            ${product.unitType === 'm2' ? `
+              <div class="mini-field">
+                <label>Largura (cm)</label>
+                <input type="number" min="0" step="0.01" data-calc-width="${calcId}" placeholder="50" />
+              </div>
+              <div class="mini-field">
+                <label>Altura (cm)</label>
+                <input type="number" min="0" step="0.01" data-calc-height="${calcId}" placeholder="40" />
+              </div>
+            ` : `
+              <div class="mini-field">
+                <label>Sem medida</label>
+                <input type="text" value="Valor por unidade" disabled />
+              </div>
+              <div class="mini-field">
+                <label>Sem medida</label>
+                <input type="text" value="Valor por unidade" disabled />
+              </div>
+            `}
+            <div class="mini-field">
+              <label>Quantidade</label>
+              <input type="number" min="1" step="1" data-calc-qty="${calcId}" value="1" />
+            </div>
+            <div class="result" id="${calcId}">
+              <div class="small">Total calculado</div>
+              <div class="big">${money(product.minPrice)}</div>
+            </div>
+          </div>
+
+          <div class="row-actions">
+            <button type="button" class="primary" onclick="runCardCalculation('${product.id}')">Calcular</button>
+            <button type="button" class="warning" onclick="editProduct('${product.id}')">Editar</button>
+            <button type="button" onclick="duplicateProduct('${product.id}')">Duplicar</button>
+            <button type="button" class="danger" onclick="removeProduct('${product.id}')">Apagar</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function escapeHtml(text){
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function renderProducts(){
+      const term = (searchInput.value || '').trim().toLowerCase();
+      let list = [...products].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      if(term){
+        list = list.filter(product => {
+          const text = (product.name + ' ' + (product.category || '') + ' ' + (product.notes || '')).toLowerCase();
+          return text.includes(term);
+        });
+      }
+
+      countBadge.textContent = list.length + (list.length === 1 ? ' item' : ' itens');
+
+      if(!list.length){
+        productList.innerHTML = `
+          <div class="empty">
+            Nenhum produto encontrado.<br>
+            Cadastre um produto ao lado e ele ficará salvo aqui para edição, cálculo e exclusão.
+          </div>
+        `;
+        return;
+      }
+
+      productList.innerHTML = list.map(createProductHTML).join('');
+    }
+
+    productForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const data = validateForm();
+      if(!data) return;
+
+      if(editingId){
+        const index = products.findIndex(p => p.id === editingId);
+        if(index !== -1){
+          const previousCreatedAt = products[index].createdAt;
+          products[index] = { ...data, createdAt: previousCreatedAt };
+        }
+        saveProducts();
+        renderProducts();
+        showStatus('Produto atualizado com sucesso.', 'ok');
+      } else {
+        products.unshift(data);
+        saveProducts();
+        renderProducts();
+        showStatus('Produto cadastrado com sucesso.', 'ok');
+      }
+
+      resetForm();
+    });
+
+    resetFormBtn.addEventListener('click', resetForm);
+    cancelEditBtn.addEventListener('click', resetForm);
+    searchInput.addEventListener('input', renderProducts);
+
+    exportBtn.addEventListener('click', function(){
+      const blob = new Blob([JSON.stringify(products, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup_produtos_calculadora.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener('click', function(){
+      importFile.click();
+    });
+
+    importFile.addEventListener('change', function(e){
+      const file = e.target.files[0];
+      if(!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(){
+        try{
+          const imported = JSON.parse(reader.result);
+          if(!Array.isArray(imported)) throw new Error('Formato inválido');
+          products = imported;
+          saveProducts();
+          renderProducts();
+          showStatus('Backup importado com sucesso.', 'ok');
+        }catch(err){
+          showStatus('Não foi possível importar esse arquivo JSON.', 'info');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    window.editProduct = function(id){
+      const product = products.find(p => p.id === id);
+      if(product) fillForm(product);
+    }
+
+    window.removeProduct = removeProduct;
+    window.duplicateProduct = duplicateProduct;
+
+    window.runCardCalculation = function(id){
+      const product = products.find(p => p.id === id);
+      if(!product) return;
+
+      const calcId = 'calc_' + id;
+      const widthInput = document.querySelector(`[data-calc-width="${calcId}"]`);
+      const heightInput = document.querySelector(`[data-calc-height="${calcId}"]`);
+      const qtyInput = document.querySelector(`[data-calc-qty="${calcId}"]`);
+      const resultBox = document.getElementById(calcId);
+
+      const width = widthInput ? widthInput.value : 0;
+      const height = heightInput ? heightInput.value : 0;
+      const qty = qtyInput ? qtyInput.value : 1;
+
+      const result = calcForProduct(product, width, height, qty);
+
+      if(product.unitType === 'm2'){
+        resultBox.innerHTML = `
+          <div class="small">Área: ${numberBR(result.area, 2, 4)} m² | Valor aplicado</div>
+          <div class="big">${money(result.total)}</div>
+        `;
+      } else {
+        resultBox.innerHTML = `
+          <div class="small">Valor unitário aplicado</div>
+          <div class="big">${money(result.total)}</div>
+        `;
+      }
+    }
+
+    renderProducts();
+
+    if(products.length === 0){
+      products = [
+        {
+          id: makeId(),
+          name: 'Adesivo vinil brilho',
+          unitType: 'm2',
+          category: 'Vinil',
+          sellPrice: 90,
+          minPrice: 35,
+          notes: 'Cliente final',
+          createdAt: new Date().toISOString()
+        }
+      ];
+      saveProducts();
+      renderProducts();
+    }
+  </script>
+</body>
+</html>
